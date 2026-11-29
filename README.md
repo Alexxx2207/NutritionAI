@@ -136,11 +136,7 @@ docker compose exec backend pnpm run import:usda
 docker compose exec backend pnpm run index:guidelines
 ```
 
-<<<<<<< Updated upstream
-**Frontend приложение:** http://localhost:3000
-=======
 **Frontend приложение:** https://localhost
->>>>>>> Stashed changes
 
 **От телефон:** телефонът трябва да е в същата мрежа. Браузърът дава достъп до микрофона само през HTTPS (`http://localhost` работи само на самия компютър), затова Caddy сервира приложението през HTTPS със сертификата от mkcert.
 
