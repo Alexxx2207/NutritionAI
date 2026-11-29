@@ -1,0 +1,18 @@
+# HTTPS for localhost and the LAN IP (the microphone needs HTTPS on the phone).
+# Certificates come from mkcert, see README.
+{
+	# Requests to a bare IP send no SNI - serve the mkcert certificate anyway.
+	default_sni localhost
+}
+
+https:// {
+	tls /certs/local.pem /certs/local-key.pem
+
+	@backend path /api/* /health
+	handle @backend {
+		reverse_proxy backend:3001
+	}
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

@@ -41,7 +41,7 @@
 
 ### F1. Скелет на проекта и база данни (А)
 
-- Monorepo с pnpm workspaces: `backend`, `frontend`, `packages/shared`.
+- Monorepo с npm workspaces: `backend`, `frontend`, `packages/shared`.
 - `docker-compose.yml`: `postgres` (с pgvector и pg_trgm), `backend`, `frontend`, `stt`, `caddy`.
 - Drizzle ORM, миграции, схема на общите таблици от F3.
 - Backend на Fastify с `/health`. Валидиране на конфигурацията от `.env` със Zod при старт.
@@ -72,7 +72,7 @@
 - **Интерфейс на LLM wrapper-а**, който Б реализира, а А ползва: `callModel({ purpose, model, userId, ... })`. Всяко извикване записва ред в `llm_usage` и проверява бюджета.
 - **Общи таблици:** `users`, `goals`, `meals`, `meal_items`, `llm_usage`.
 - **API пътища:** `/api/diary/*` (А), `/api/goals` (А), `/api/chat/*` (Б), `/api/auth/*` (Б).
-- **Seed скрипт** `pnpm run seed`: тестов потребител с 14 дни ядене (с липсващи стойности за витамин D в някои записи). Пише го Б веднага след С0, защото Б има нужда от него пръв.
+- **Seed скрипт** `npm run seed`: тестов потребител с 14 дни ядене (с липсващи стойности за витамин D в някои записи). Пише го Б веднага след С0, защото Б има нужда от него пръв.
 
 **Готово, когато:** договорите са в `main` и двамата могат да започнат своите задачи.
 
@@ -84,7 +84,7 @@
 
 ### A1. Импорт на USDA
 
-- Скрипт `pnpm run import:usda`, който сваля и импортира **само Foundation, SR Legacy и FNDDS** (без Branded).
+- Скрипт `npm run import:usda`, който сваля и импортира **само Foundation, SR Legacy и FNDDS** (без Branded).
 - Таблици `foods` (`fdc_id`, `description` на английски, `data_type`) и `food_nutrients` (само нутриентите от `Nutrients`, приведени към единиците от договора).
 - Липсващ нутриент се записва като `NULL`, не като 0.
 - Индекси: пълнотекстов (английски) и `pg_trgm` върху `description`.
@@ -177,7 +177,7 @@
 
 - Сваляне на източниците: WHO (Healthy diet; Guideline: Sugars intake; Guideline: Sodium intake), EFSA DRV (обобщените таблици), Национални препоръки за здравословно хранене на МЗ/НЦОЗА за възрастни. Файловете се пазят в `data/guidelines/` с `sources.json` (заглавие, url, език).
 - Разделяне на фрагменти по раздели (~300–500 думи), embeddings с `multilingual-e5-small` (префикс `passage:` за текстовете и `query:` за въпросите), таблица `guideline_chunks` с `source`, `section`, `lang`, `url`, `embedding`.
-- Скрипт `pnpm run index:guidelines`, функция `searchGuidelines(query, k)`.
+- Скрипт `npm run index:guidelines`, функция `searchGuidelines(query, k)`.
 - Проверка с ~15 въпроса на български (захар, сол, фибри, витамин D, протеин): нужният фрагмент да е в първите 5.
 
 **Готово, когато:** проверката минава за поне 12 от 15 въпроса.
@@ -217,7 +217,7 @@
 
 ### B8. Проверка на цената и кеша
 
-- Скрипт `pnpm run usage:report`: цена по ден, по потребител и по цел; дял на `cache_read` токените при асистента.
+- Скрипт `npm run usage:report`: цена по ден, по потребител и по цел; дял на `cache_read` токените при асистента.
 - Проверка, че от второто съобщение в един разговор `cache_read_input_tokens > 0`. Ако е 0, търсене на причината (твърде кратък префикс, променящ се текст в системния промпт, като дата или час, разместени инструменти).
 
 **Готово, когато:** отчетът показва реален cache hit при асистента и цената на едно типично ядене и един типичен въпрос е записана в README.

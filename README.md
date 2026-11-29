@@ -127,14 +127,21 @@ cp .env.example .env
 # 3. Сертификат за HTTPS (еднократно; нужен е за микрофона от телефона)
 mkcert -install
 mkcert -cert-file certs/local.pem -key-file certs/local-key.pem localhost <IP-на-компютъра>
+# При WSL2: изпълнете mkcert в Windows (за да се довери браузърът), запишете файловете в certs/
+# и ползвайте IP-то на Windows, не на WSL.
 
 # 4. Стартиране (първият път сваля модела за реч и модела за embeddings)
 docker compose up --build
 
 # 5. (еднократно) импорт на USDA данните и индексиране на хранителните препоръки
-docker compose exec backend pnpm run import:usda
-docker compose exec backend pnpm run index:guidelines
+docker compose exec backend npm run import:usda
+docker compose exec backend npm run index:guidelines
+
+# 6. (по желание) тестови данни: demo@nai.local с 14 дни дневник
+docker compose exec backend npm run seed
 ```
+
+Миграциите на базата се прилагат автоматично при старт на `backend`.
 
 **Frontend приложение:** https://localhost
 
@@ -143,3 +150,41 @@ docker compose exec backend pnpm run index:guidelines
 1. Инсталирайте root сертификата на mkcert на телефона (файлът `rootCA.pem` от `mkcert -CAROOT`) и го маркирайте като доверен.
 2. Отворете `https://<IP-на-компютъра>`.
 3. От менюто на браузъра изберете „Add to Home Screen“, за да инсталирате приложението.
+
+---
+
+## Разработка
+
+### Структура
+
+```
+packages/shared/   договорите между А и Б: Zod схеми и типове (Nutrients, Meal, Goals, DiaryService, CallModel...)
+backend/           Fastify API
+  src/db/          Drizzle схема, връзка с базата, seed
+  drizzle/         SQL миграции (генерирани, влизат в git)
+  src/diary/ usda/ stt/                       А
+  src/assistant/ guard/ rag/ llm/ auth/       Б
+frontend/          React + Vite PWA
+  src/diary/       А (Дневник, Днес, Цели)
+  src/chat/        Б (Асистент)
+```
+
+`docker compose up` пуска `postgres` (с pgvector и pg_trgm), `backend`, `frontend` и `caddy`. Кодът е монтиран в контейнерите, така че промените се зареждат веднага (hot reload).
+
+### Команди
+
+| Команда | Какво прави |
+|---|---|
+| `npm run db:generate` | Генерира SQL миграция след промяна в `backend/src/db/schema.ts`. Миграцията се commit-ва. |
+| `npm run db:migrate` | Прилага миграциите (в Docker става автоматично при старт). |
+| `npm run seed` | Създава наново тестовия потребител с 14 дни дневник. |
+| `npm run lint` / `npm run format` | ESLint / Prettier. |
+| `npm run typecheck` | Проверка на типовете във всички пакети. |
+
+В Docker: `docker compose exec backend npm run <команда>`. CI (GitHub Actions) пуска lint, format, typecheck и build за всеки PR.
+
+### Чести ситуации
+
+- **Добавен е npm пакет** (променен `package-lock.json`): `docker compose up --build -V`. `-V` подменя `node_modules` в контейнерите.
+- **Чиста база от нулата:** `docker compose down -v` (трие данните) и после `docker compose up`.
+- **Без Docker за backend/frontend:** `docker compose up -d postgres`, после `npm install`, `npm run db:migrate`, `npm run dev:backend` и `npm run dev:frontend` (http://localhost:3000, `/api` се проксира към backend). Нужен е Node 24.
