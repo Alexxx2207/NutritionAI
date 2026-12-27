@@ -42,11 +42,11 @@
 ### F1. Скелет на проекта и база данни (А)
 
 - Monorepo с npm workspaces: `backend`, `frontend`, `packages/shared`.
-- `docker-compose.yml`: `postgres` (с pgvector и pg_trgm), `backend`, `frontend`, `stt`, `caddy`.
+- `docker-compose.yml`: само `postgres` (с pgvector и pg_trgm). Backend и frontend се пускат с npm. `caddy` се добавя с F2, `stt` с A3.
 - Drizzle ORM, миграции, схема на общите таблици от F3.
-- Backend на Fastify с `/health`. Валидиране на конфигурацията от `.env` със Zod при старт.
+- Backend на Fastify с `/api/health`. Валидиране на конфигурацията от `.env` със Zod при старт. Всяка задача добавя своите променливи в `backend/src/config.ts` и `.env.example`.
 
-**Готово, когато:** `docker compose up` стартира всичко, миграциите минават, `/health` връща 200.
+**Готово, когато:** `docker compose up` стартира базата, миграциите минават, `/api/health` връща 200.
 
 ### F2. HTTPS, PWA обвивка и микрофон (Б)
 

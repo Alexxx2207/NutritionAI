@@ -1,6 +1,3 @@
-// Shared tables from F3 (PLAN.md). Task-specific tables (foods, food_nutrients,
-// chat_messages, guideline_chunks, goal proposals, ...) are added by their owners.
-// After changing this file: `npm run db:generate` and commit the generated SQL.
 import { LLM_PURPOSES, MEAL_SOURCES } from '@nai/shared';
 import {
   doublePrecision,
@@ -17,7 +14,6 @@ import {
 
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 
-/** One nullable column per key of `Nutrients` (@nai/shared). NULL = "няма данни". */
 const nutrientColumns = () => ({
   kcal: doublePrecision(),
   protein_g: doublePrecision(),
@@ -44,7 +40,6 @@ export const users = pgTable('users', {
   id: uuid().primaryKey().defaultRandom(),
   email: text().notNull().unique(),
   password_hash: text().notNull(),
-  // Profile (needed for the hard limits and the assistant); filled in after registration.
   sex: sexEnum(),
   birth_year: smallint(),
   height_cm: doublePrecision(),
@@ -52,7 +47,6 @@ export const users = pgTable('users', {
   created_at: createdAt(),
 });
 
-/** Current daily targets, one row per user. NULL = no target. */
 export const goals = pgTable('goals', {
   user_id: uuid()
     .primaryKey()
@@ -76,7 +70,6 @@ export const meals = pgTable(
   (t) => [index().on(t.user_id, t.eaten_at)],
 );
 
-/** Nutrients are a copy calculated at save time - no FK to the USDA tables on purpose. */
 export const mealItems = pgTable(
   'meal_items',
   {

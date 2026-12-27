@@ -5,4 +5,3 @@ import * as schema from './schema';
 
 export const client = postgres(config.DATABASE_URL);
 export const db = drizzle(client, { schema });
-export { schema };

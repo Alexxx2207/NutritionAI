@@ -1,10 +1,21 @@
-import { buildApp } from './app';
+import { sql } from 'drizzle-orm';
+import Fastify from 'fastify';
+import { chatRoutes } from './assistant/routes';
+import { authRoutes } from './auth/routes';
 import { config } from './config';
+import { db } from './db';
+import { diaryRoutes, goalsRoutes } from './diary/routes';
 
-const app = await buildApp();
+const app = Fastify({ logger: true });
 
-for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.once(signal, () => void app.close().then(() => process.exit(0)));
-}
+app.get('/api/health', async () => {
+  await db.execute(sql`select 1`);
+  return { status: 'ok' };
+});
 
-await app.listen({ host: '0.0.0.0', port: config.PORT });
+app.register(diaryRoutes, { prefix: '/api/diary' });
+app.register(goalsRoutes, { prefix: '/api/goals' });
+app.register(authRoutes, { prefix: '/api/auth' });
+app.register(chatRoutes, { prefix: '/api/chat' });
+
+await app.listen({ host: '127.0.0.1', port: config.PORT });
