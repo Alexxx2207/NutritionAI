@@ -115,31 +115,45 @@ NAI решава два проблема:
 
 ---
 
-## Стартиране - все още се доработва
+## Стартиране
+
+Нужни са Node 24+ и Docker (само за базата).
 
 ```bash
-# 1. Клониране
 git clone https://github.com/Alexxx2207/NutritionAI && cd NutritionAI
-
-# 2. Конфигурация: попълнете стойностите в .env
 cp .env.example .env
+npm install
+docker compose up -d --wait   # PostgreSQL с pgvector и pg_trgm
+npm run db:migrate
+npm run seed                  # demo@nai.local с 14 дни дневник
 
-# 3. Сертификат за HTTPS (еднократно; нужен е за микрофона от телефона)
-mkcert -install
-mkcert -cert-file certs/local.pem -key-file certs/local-key.pem localhost <IP-на-компютъра>
-
-# 4. Стартиране (първият път сваля модела за реч и модела за embeddings)
-docker compose up --build
-
-# 5. (еднократно) импорт на USDA данните и индексиране на хранителните препоръки
-docker compose exec backend pnpm run import:usda
-docker compose exec backend pnpm run index:guidelines
+npm run dev:backend           # http://localhost:3001/api/health
+npm run dev:frontend          # в друг терминал: http://localhost:3000
 ```
 
-**Frontend приложение:** https://localhost
+HTTPS, достъпът от телефон и инсталирането като PWA се добавят със задача F2 от [PLAN.md](PLAN.md).
 
-**От телефон:** телефонът трябва да е в същата мрежа. Браузърът дава достъп до микрофона само през HTTPS (`http://localhost` работи само на самия компютър), затова Caddy сервира приложението през HTTPS със сертификата от mkcert.
+---
 
-1. Инсталирайте root сертификата на mkcert на телефона (файлът `rootCA.pem` от `mkcert -CAROOT`) и го маркирайте като доверен.
-2. Отворете `https://<IP-на-компютъра>`.
-3. От менюто на браузъра изберете „Add to Home Screen“, за да инсталирате приложението.
+## Разработка
+
+```
+packages/shared/src/index.ts   договорите между А и Б (Zod схеми и типове)
+backend/
+  src/db/                      Drizzle схема, връзка с базата, seed
+  drizzle/                     SQL миграции (генерирани, влизат в git)
+  src/diary/ usda/ stt/                       А
+  src/assistant/ guard/ rag/ llm/ auth/       Б
+frontend/
+  src/diary/                   А (Дневник, Днес, Цели)
+  src/chat/                    Б (Асистент)
+```
+
+| Команда | Какво прави |
+|---|---|
+| `npm run db:generate` | Генерира SQL миграция след промяна в `backend/src/db/schema.ts`. Миграцията се commit-ва. |
+| `npm run db:migrate` | Прилага миграциите. |
+| `npm run seed` | Създава наново тестовия потребител с 14 дни дневник. |
+| `npm run lint` / `npm run format` / `npm run typecheck` | Проверки; CI ги пуска за всеки PR. |
+
+Чиста база от нулата: `docker compose down -v` (трие данните), после `docker compose up -d --wait` и `npm run db:migrate`.

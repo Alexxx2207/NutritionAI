@@ -1,0 +1,20 @@
+name: nai
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg19
+    environment:
+      POSTGRES_USER: nai
+      POSTGRES_PASSWORD: nai
+      POSTGRES_DB: nai
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U nai
+      interval: 3s
+      retries: 20
+
+volumes:
+  pgdata:
